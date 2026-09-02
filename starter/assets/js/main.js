@@ -4,7 +4,10 @@ import './newsletter.js'; // OPTIONAL — remove if this project has no mailing-
 
 const { lucide } = window;
 
-lucide.createIcons();
+// Optional-chained because lucide comes from a CDN: if that request is blocked or fails,
+// window.lucide is undefined and an unguarded call throws, aborting the rest of this module
+// body — including whatever a project has wired up below. Missing icons should cost the icons.
+lucide?.createIcons();
 
 // Project-specific entrance animations / canvas backgrounds (GSAP, particles, etc.) are
 // bespoke per client. They live in starter/custom/ — see starter/custom/README.md — and get wired up here:
