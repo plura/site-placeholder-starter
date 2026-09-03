@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Structural drift check between index.html and every language version beside it.
+ * Two checks over index.html and every language version beside it: structural drift between
+ * them, and whether each version is consistently published or consistently inactive.
  *
  *     node tools/check-pages.mjs
  *
@@ -17,7 +18,7 @@
  * are stripped first, so a block commented out in both pages — Tier 2 while inactive — reads
  * as absent from both rather than as drift.
  *
- * Exits 1 on drift so it can gate a pre-commit hook.
+ * Exits 1 on either so it can gate a pre-commit hook.
  */
 import { readFile, readdir, access } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -78,13 +79,18 @@ if (!langs.length) {
     process.exit(0);
 }
 
-const root = stripComments(await readFile(resolve(ROOT, 'index.html'), 'utf8'));
+const rootRaw = await readFile(resolve(ROOT, 'index.html'), 'utf8');
+const root = stripComments(rootRaw);
+const rawPages = { 'index.html': rootRaw };
 
 let drifted = 0;
 
 for (const lang of langs) {
     const page = `${lang}/index.html`;
-    const other = stripComments(await readFile(resolve(ROOT, page), 'utf8'));
+    const raw = await readFile(resolve(ROOT, page), 'utf8');
+    const other = stripComments(raw);
+
+    rawPages[page] = raw;
 
     for (const [label, extract] of Object.entries(SIGNALS)) {
         const a = extract(root);
@@ -101,9 +107,69 @@ for (const lang of langs) {
     }
 }
 
-if (drifted) {
-    console.log(`\n${drifted} kind(s) of structural drift. Copy may differ; structure should not.`);
+/**
+ * Tier 2 publication consistency — a different question from drift.
+ *
+ * Activating a language version means uncommenting blocks in three files ("Activating it" in
+ * docs/language.md), and a half-done pass is invisible: the page still resolves, still looks
+ * right when you type its URL, and simply never gets linked or indexed. The drift check above
+ * can't see it, because each page stays internally consistent and a block commented out in both
+ * reads as absent from both.
+ *
+ * `noindex` on the language page is the switch everything else has to agree with. Live blocks
+ * under a noindex page are the same error mirrored — a visible switcher, and hreflang sending
+ * crawlers to a page that turns them away.
+ */
+const state = (src, re) =>
+    src === null ? 'absent' : re.test(stripComments(src)) ? 'live' : re.test(src) ? 'commented' : 'absent';
+
+const alternate = (code) => new RegExp(`<link [^>]*rel="alternate"[^>]* hreflang="${code}"`, 'i');
+const LANG_SWITCH = /\bclass="[^"]*\blang-switch\b/;
+
+// Read rather than assume 'en': promoting a language version to the root inverts which code the
+// root page carries. See "Changing the default language" in docs/language.md.
+const baseCode = (rootRaw.match(/<html\b[^>]*\blang="([a-z]{2})/i) ?? [])[1];
+const sitemap = await readFile(resolve(ROOT, 'sitemap.xml'), 'utf8').catch(() => null);
+
+let halfDone = 0;
+
+for (const lang of langs) {
+    const page = `${lang}/index.html`;
+    const raw = rawPages[page];
+    const published = !/<meta\b[^>]*\bname="robots"[^>]*\bcontent="[^"]*noindex/i.test(stripComments(raw));
+
+    // Every version must list every version including itself, so each page needs the other's
+    // code as well as its own — a one-sided pairing is ignored outright.
+    const codes = [...new Set([lang, baseCode, 'x-default'].filter(Boolean))];
+
+    const parts = [
+        ...codes.flatMap((code) => [
+            ['index.html', `hreflang="${code}" alternate`, state(rootRaw, alternate(code))],
+            [page, `hreflang="${code}" alternate`, state(raw, alternate(code))],
+        ]),
+        ['index.html', '.lang-switch anchor', state(rootRaw, LANG_SWITCH)],
+        [page, '.lang-switch anchor', state(raw, LANG_SWITCH)],
+        ['sitemap.xml', `<loc> for /${lang}/`, state(sitemap, new RegExp(`<loc>[^<]*/${lang}/</loc>`))],
+    ];
+
+    const wrong = parts.filter(([, , s]) => (published ? s !== 'live' : s === 'live'));
+
+    if (!wrong.length) continue;
+
+    halfDone++;
+    console.log(`\n${page} — Tier 2 half-activated`);
+    console.log(published
+        ? '  it is indexable, so every part below has to be live:'
+        : '  it is noindex, so no part below may be live:');
+    for (const [file, what, s] of wrong) console.log(`  ${s.padEnd(9)} ${file.padEnd(14)} ${what}`);
+    console.log('  See "Activating it" in docs/language.md.');
+}
+
+if (drifted || halfDone) {
+    if (drifted) console.log(`\n${drifted} kind(s) of structural drift. Copy may differ; structure should not.`);
+    if (halfDone) console.log(`\n${halfDone} language version(s) neither fully published nor fully inactive.`);
     process.exit(1);
 }
 
-console.log(`index.html and ${langs.map((l) => `${l}/index.html`).join(', ')} are structurally in step.`);
+console.log(`index.html and ${langs.map((l) => `${l}/index.html`).join(', ')} are structurally in step,`);
+console.log('and each language version is either fully published or fully inactive.');

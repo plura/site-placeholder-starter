@@ -144,7 +144,9 @@ language part (`build_kicker()` drops it when there's no second language), and
 6. Translate `pt/index.html`'s copy, and check `$OVERRIDES['pt']` in `starter/app/strings.php` covers
    every key.
 
-Then run `node tools/check-pages.mjs` (below) and submit both forms.
+Then run `node tools/check-pages.mjs` (below) and submit both forms. Steps 1–4 are checked
+mechanically: the tool fails if the page is indexable while any of them is still commented
+out, or if any is live while the page is still `noindex`. Steps 5 and 6 it cannot see.
 
 ## Removing it
 
@@ -168,9 +170,16 @@ node tools/check-pages.mjs
 
 Compares structure, never content: which `<meta>` names exist, not what they say. Paths are
 normalized for `pt/`'s extra directory level, and commented-out blocks are ignored, so an
-inactive Tier 2 reads as absent from both rather than as drift. Exits non-zero on drift, so it
-can gate a pre-commit hook. It can't *prevent* the duplication going stale — that would need a
-build step or a template engine — but it makes it visible, which is the honest ceiling here.
+inactive Tier 2 reads as absent from both rather than as drift. Exits non-zero, so it can gate
+a pre-commit hook. It can't *prevent* the duplication going stale — that would need a build step
+or a template engine — but it makes it visible, which is the honest ceiling here.
+
+It also checks that each language version is **consistently published or consistently
+inactive** — `noindex` on the language page is the switch, and the `hreflang` alternates, the
+`.lang-switch` anchors and the sitemap entry all have to agree with it. Half-activation is the
+one Tier 2 failure that looks fine from every angle: the page resolves, it reads correctly if
+you type its URL, and it is simply never linked or indexed. That has cost a real site two weeks
+of an invisible second language, which is why it is checked rather than documented harder.
 
 **Adding a third language:** copy `pt/` to the new code, add its `$OVERRIDES` block, and add its
 `hreflang` line to *every* page and to the sitemap.

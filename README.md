@@ -101,7 +101,9 @@ back, and see [docs/touchpoints.md](docs/touchpoints.md) for what still needs ad
    both for a single dark theme. See [docs/theming.md](docs/theming.md).
 7. **A second language?** Ships **built but inactive** — `pt/` exists and works, but it's
    `noindex` and nothing links to it, so a single-language project can ignore it. Unlike the
-   others, forgetting this one is harmless, which is why it isn't on by default. See
+   others, forgetting this one is harmless, which is why it isn't on by default. Activating it
+   means uncommenting blocks in three files; `node tools/check-pages.mjs` fails on a half-done
+   pass, which otherwise publishes a page nothing links to. See
    [docs/language.md](docs/language.md).
 
 ## Deploying
@@ -143,7 +145,7 @@ A `favicon.svg` is a nice-to-have but optional.
 | | |
 |---|---|
 | `npm run build:mail` | Replace tokens, compile MJML, guard against unreplaced ones. `-- --watch` to rebuild on save |
-| `npm run check:pages` | Structural drift between `index.html` and each language page |
+| `npm run check:pages` | Structural drift between `index.html` and each language page, and whether each is fully published or fully inactive |
 | `npm run check:config` | Markup offers nothing `config.php` can't serve |
 
 ## Docs
