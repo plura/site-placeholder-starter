@@ -1,1 +1,4 @@
-Deny from all
+# Apache 2.4 syntax. The 2.2 equivalent ("Deny from all") only still works through
+# mod_access_compat, a deprecated shim a hardened host is as likely to have switched off,
+# and an unrecognised directive here is a 500 for the whole directory, not a denial.
+Require all denied

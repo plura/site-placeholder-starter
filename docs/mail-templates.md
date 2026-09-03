@@ -117,7 +117,7 @@ temp copy.
   auto-dark-mode-invert the email. An unofficial `data-ogsc`/`data-ogsb` override trick
   exists but has been a deliberate skip so far (unofficial, inconsistent, real markup cost).
 - Any image referenced by URL in an email (logo, etc.) must be public — never point it at a
-  path covered by an `.htaccess: Deny from all`; email clients fetch it externally.
+  path covered by an `.htaccess: Require all denied`; email clients fetch it externally.
 - `_footer.mjml`'s `{{CLIENT_EMAIL}}`/`{{CLIENT_PHONE}}` are **not** hardened against Gmail's
   auto-detect-and-relink behavior (it re-styles phone numbers/emails with its own blue link
   color, ignoring inline anchor styles — the usual fix is a `&zwnj;` between characters to
