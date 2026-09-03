@@ -12,7 +12,7 @@
 
 	Compiles to starter/app/templates/contact-reply.pt.html — see the README for the command.
 -->
-<mjml>
+<mjml lang="pt">
 <mj-head>
 	<mj-title>Mensagem recebida</mj-title>
 	<mj-preview>Aqui fica uma c&oacute;pia do que enviou. Receber&aacute; resposta em breve.</mj-preview>

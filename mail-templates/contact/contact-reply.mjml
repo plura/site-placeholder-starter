@@ -1,4 +1,4 @@
-<mjml>
+<mjml lang="en">
 <mj-head>
 	<mj-title>Message received</mj-title>
 	<!-- Written from the visitor's side. Never reuse contact.mjml's preview here: that one is

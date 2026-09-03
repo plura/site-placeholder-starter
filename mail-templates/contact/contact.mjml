@@ -1,4 +1,4 @@
-<mjml>
+<mjml lang="en">
 <mj-head>
 	<mj-title>New enquiry</mj-title>
 	<mj-preview>New enquiry from %name% via {{CLIENT_NAME}}</mj-preview>
