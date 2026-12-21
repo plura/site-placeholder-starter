@@ -49,18 +49,37 @@ async function exists(path) {
 }
 
 /**
- * Derives CLIENT_PHONE_RAW from CLIENT_PHONE — strips everything but digits and a leading + —
- * rather than reading it from tokens.json, so there's one source of truth for the phone number,
- * not two that can drift out of sync (someone updates the display format and forgets the tel:
- * href, or types the digits-only form wrong the second time). See CLIENT_PHONE_RAW's own note
- * in _tokens.json.
+ * Derives the tokens that are a function of another token, rather than asking for the same
+ * value twice in tokens.json — a second hand-typed copy is a chance to get it wrong, and it
+ * drifts the moment someone updates one and not the other.
+ *
+ * CLIENT_PHONE_RAW is the tel: href, digits and a leading + only.
+ *
+ * The _DISPLAY pair carries zero-width non-joiners. Gmail auto-detects phone numbers and
+ * email addresses and re-styles them in its own blue, ignoring the inline anchor colour the
+ * template set; a ZWNJ inside the pattern breaks the match without changing what the reader
+ * sees, copies or dials. Use them for the visible text and the plain tokens for the href —
+ * see _footer.mjml.
  *
  * @param {Record<string, string>} values
  * @returns {Record<string, string>}
  */
 function withDerivedTokens(values) {
-	if (!values.CLIENT_PHONE) return values;
-	return { ...values, CLIENT_PHONE_RAW: values.CLIENT_PHONE.replace(/[^\d+]/g, '') };
+	const out = { ...values };
+
+	if (values.CLIENT_PHONE) {
+		out.CLIENT_PHONE_RAW = values.CLIENT_PHONE.replace(/[^\d+]/g, '');
+		out.CLIENT_PHONE_DISPLAY = values.CLIENT_PHONE.split(' ').join('&zwnj; ');
+	}
+
+	if (values.CLIENT_EMAIL) {
+		// The two points Gmail keys off: the @ and the final dot.
+		out.CLIENT_EMAIL_DISPLAY = values.CLIENT_EMAIL
+			.replace('@', '&zwnj;@')
+			.replace(/\.([^.]*)$/, '&zwnj;.$1');
+	}
+
+	return out;
 }
 
 /**

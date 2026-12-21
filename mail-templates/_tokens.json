@@ -54,7 +54,8 @@
 			"example": "hello@acmestudio.com",
 			"used_in": [
 				"_footer.mjml"
-			]
+			],
+			"note": "The href takes this value; the visible text takes CLIENT_EMAIL_DISPLAY, derived from it. Do not hand-write the display form."
 		},
 		"CLIENT_PHONE": {
 			"required": false,
@@ -62,7 +63,7 @@
 			"used_in": [
 				"_footer.mjml"
 			],
-			"note": "Display form, with spaces. CLIENT_PHONE_RAW is derived from this, not asked separately."
+			"note": "Display form, with spaces. CLIENT_PHONE_RAW (the tel: href) and CLIENT_PHONE_DISPLAY (the visible text) are both derived from it, not asked separately."
 		},
 		"CLIENT_PHONE_RAW": {
 			"required": false,
@@ -108,6 +109,24 @@
 			"used_in": [
 				"_footer.mjml"
 			]
+		},
+		"CLIENT_EMAIL_DISPLAY": {
+			"required": false,
+			"derived": true,
+			"example": "hello&zwnj;@acmestudio&zwnj;.com",
+			"used_in": [
+				"_footer.mjml"
+			],
+			"note": "DO NOT ASK THE CLIENT FOR THIS. Derived from CLIENT_EMAIL at build time by inserting zero-width non-joiners at the @ and the final dot. Gmail auto-detects email addresses and re-styles them in its own blue regardless of the inline anchor colour; the ZWNJ breaks that pattern match and is invisible to the reader. Use it for link TEXT only — the mailto: href needs the clean CLIENT_EMAIL."
+		},
+		"CLIENT_PHONE_DISPLAY": {
+			"required": false,
+			"derived": true,
+			"example": "+351&zwnj; 210&zwnj; 000&zwnj; 000",
+			"used_in": [
+				"_footer.mjml"
+			],
+			"note": "DO NOT ASK THE CLIENT FOR THIS. Derived from CLIENT_PHONE at build time by inserting zero-width non-joiners between the digit groups, for the same Gmail reason as CLIENT_EMAIL_DISPLAY. Link TEXT only — the tel: href needs CLIENT_PHONE_RAW."
 		}
 	},
 	"brand": {

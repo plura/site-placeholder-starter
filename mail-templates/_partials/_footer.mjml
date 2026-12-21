@@ -18,9 +18,9 @@
 			<a href="{{CLIENT_URL}}" class="footer-name-link">{{CLIENT_NAME}}</a>
 		</mj-text>
 		<mj-text mj-class="footer-text">
-			<a href="mailto:{{CLIENT_EMAIL}}" class="footer-link">{{CLIENT_EMAIL}}</a>
+			<a href="mailto:{{CLIENT_EMAIL}}" class="footer-link">{{CLIENT_EMAIL_DISPLAY}}</a>
 			&nbsp;&middot;&nbsp;
-			<a href="tel:{{CLIENT_PHONE_RAW}}" class="footer-link">{{CLIENT_PHONE}}</a>
+			<a href="tel:{{CLIENT_PHONE_RAW}}" class="footer-link">{{CLIENT_PHONE_DISPLAY}}</a>
 		</mj-text>
 		<mj-text mj-class="footer-text" padding="7px 0 0">
 			<a href="{{CLIENT_MAP_URL}}" class="footer-link">{{CLIENT_ADDRESS}}</a>
