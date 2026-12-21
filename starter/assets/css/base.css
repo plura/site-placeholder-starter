@@ -142,13 +142,15 @@
 /* /OPTIONAL */
 
 html, body {
-    height: 100%;
     font-family: var(--site-font-sans);
     background: var(--site-bg);
     color: var(--site-fg);
-    overflow-x: hidden;
     transition: background var(--site-transition), color var(--site-transition);
 }
+
+/* On body alone, so it applies to the viewport. Set on html as well, body becomes its own scroll
+   container and mobile browser bars stop collapsing. */
+body { overflow-x: hidden; }
 
 .sr-only {
     position: absolute;
