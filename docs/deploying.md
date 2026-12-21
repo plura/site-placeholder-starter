@@ -86,7 +86,32 @@ A green run only says cPanel accepted the task. Check `Last-Modified` on a live 
 an SFTP upload has replaced the deployed file (the VS Code extension keeps local dates), or the
 deploy went to the wrong path. The server's log is in `~/.cpanel/logs/`.
 
+**A red run is just as easy to miss, and worse.** A `403` from the UAPI means the API token is
+being rejected — revoked, expired, or regenerated without updating `CPANEL_TOKEN`. Nothing about
+the site looks wrong, because the last good deploy is still live, and if anyone keeps the site
+current by hand in the meantime the gap can run for months. `site-buscardini` deployed nothing
+between September and December for exactly this reason.
+
+So check the run, not the site: `gh run list --workflow=deploy.yml --repo plura/<repo> --limit 1`.
+Worth doing after any deploy you care about, and worth a glance whenever a change seems not to
+have taken effect.
+
+### Keep the include-list and the branch in step
+
+Two settings drift silently because nothing reads them back:
+
+- **`.cpanel.yml` names every file it copies.** A new file at `placeholder/` root — another
+  language directory, a `favicon.ico`, a verification file — never reaches the server until it
+  is added here. The deploy still passes; the file is simply absent.
+- **cPanel's checked-out branch and the workflow's `branch:` have to agree.** They are set in
+  two different places and neither validates the other.
+
 ### Both at once
+
+**Use SFTP for `starter/app/config.php` and nothing else.** Uploading any other file replaces
+what the deploy put there with your working copy, and because the VS Code extension preserves
+local timestamps the replacement reads as *older*, not newer — so the `Last-Modified` check
+above reports it as a stale deploy rather than a fresh upload.
 
 A project can keep SFTP alongside a git deploy, and usually should: `starter/app/config.php` is
 untracked, so a git deploy can never carry it. Point the SFTP context at `placeholder` and use
