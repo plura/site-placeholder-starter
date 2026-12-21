@@ -374,7 +374,7 @@ dialog p {
 .form-error {
     font-size: var(--site-text-xs);
     color: var(--site-danger);
-    margin-bottom: 0.75rem;
+    margin: 0.75rem 0 0;
     letter-spacing: var(--site-tracking-sm);
     text-wrap: pretty;
 }

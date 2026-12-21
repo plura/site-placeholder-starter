@@ -111,6 +111,9 @@ export function initForm({ form, endpoint, labels = false, onSuccess }) {
         const { ok, message } = await post(endpoint, data);
 
         if (ok) {
+            // Left over from an earlier attempt that failed.
+            form.querySelector('.form-error')?.remove();
+
             // `is-sent` is what hides the fields — the rule lives in components.css, so nothing
             // here lists them.
             form.classList.add('is-sent');
