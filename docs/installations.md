@@ -17,7 +17,7 @@ So nothing is pulled or merged between the two repos. Changes are carried across
 | Project | Uses |
 | --- | --- |
 | [site-sandramacieira](https://github.com/plura/site-sandramacieira) | Full — pages, endpoints, mail, both languages |
-| [site-preventionlab](https://github.com/plura/site-preventionlab) | Full |
+| [site-preventionlab](https://github.com/plura/site-preventionlab) | Everything but dark mode — Portuguese at the root, English in `en/` |
 | [site-cristinamesquita](https://github.com/plura/site-cristinamesquita) | Contact form and mail — no newsletter, second language or dark mode |
 | [site-buscardini](https://github.com/plura/site-buscardini) | Full — Portuguese at the root, English in `en/` |
 
