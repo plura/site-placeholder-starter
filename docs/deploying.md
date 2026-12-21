@@ -79,6 +79,13 @@ auto-deploys on merge to `main` and also exposes a manual button. That is right 
 happens on branches and merging means shipping. If you commit directly to `main` while
 iterating, delete the `push:` block — otherwise every half-finished commit is live.
 
+### Check that it landed
+
+A green run only says cPanel accepted the task. Check `Last-Modified` on a live file
+(`curl -I https://example.com/robots.txt`): it should match the deploy time. An older date means
+an SFTP upload has replaced the deployed file (the VS Code extension keeps local dates), or the
+deploy went to the wrong path. The server's log is in `~/.cpanel/logs/`.
+
 ### Both at once
 
 A project can keep SFTP alongside a git deploy, and usually should: `starter/app/config.php` is

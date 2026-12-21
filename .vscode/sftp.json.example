@@ -1,19 +1,23 @@
 [
     {
         "name": "Site Name — Placeholder",
-        "context": ".",
+        "context": "placeholder",
         "host": "your-host.example.com",
         "protocol": "ftp",
         "port": 21,
         "username": "your-username",
         "password": "your-password",
-        "remotePath": "/",
+        "remotePath": "/public_html/",
         "uploadOnSave": false,
         "useTempFile": false,
         "openSsh": false,
-        "syncOption": {
-            "delete": true
+        "secure": true,
+        "secureOptions": {
+            "rejectUnauthorized": false
         },
-        "ignore": [".gitkeep", ".git", ".gitignore", ".claude", ".vscode", "*.code-workspace", "config.example.php", "mail-templates", "README.md", "tools", "docs"]
+        "syncOption": {
+            "delete": false
+        },
+        "ignore": [".gitkeep", ".git", ".gitignore", ".claude", ".vscode", "*.code-workspace", "config.example.php", "mail-templates", "tools", "package.json"]
     }
 ]
