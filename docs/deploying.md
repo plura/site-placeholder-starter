@@ -86,11 +86,35 @@ A green run only says cPanel accepted the task. Check `Last-Modified` on a live 
 an SFTP upload has replaced the deployed file (the VS Code extension keeps local dates), or the
 deploy went to the wrong path. The server's log is in `~/.cpanel/logs/`.
 
-**A red run is just as easy to miss, and worse.** A `403` from the UAPI means the API token is
-being rejected — revoked, expired, or regenerated without updating `CPANEL_TOKEN`. Nothing about
-the site looks wrong, because the last good deploy is still live, and if anyone keeps the site
-current by hand in the meantime the gap can run for months. `site-buscardini` deployed nothing
-between September and December for exactly this reason.
+**A host-side cache can make a good deploy look stale.** Some hosts put an nginx cache in front
+of the webroot (`curl -I` shows `Server: nginx`; cPanel calls it "NGINX Caching"). The files on
+disk are new but the cache keeps serving the old copies of static assets — JS, CSS, images —
+so visitors see the old site, and `Last-Modified` reports the old date exactly as it would for a
+failed deploy. The two cases look identical until you bypass the cache:
+
+```
+curl -sI "https://example.com/starter/assets/js/form.js?cb=$RANDOM"   # unique query string
+```
+
+A fresh date there and an old one on the plain URL means the deploy worked and the cache is
+stale. Clear it in cPanel (NGINX Caching → Clear Cache) after any deploy that changes assets,
+or check whether the host lets you turn it off for the account. `site-buscardini` ran like this
+for hours: the deploy had landed and the live JS was still the previous version.
+
+**A red run is easy to miss.** A `403` from the UAPI means cPanel is refusing the request.
+The usual causes are a revoked, expired or restricted token, or a token regenerated without
+updating `CPANEL_TOKEN`. A less obvious one is a host-side bot filter: the runner reaches the
+port but gets an HTML "One moment, please..." challenge page instead of the API's JSON, which
+the action can't pass, so the next call fails. The same token then works from your own machine.
+To tell the two apart, make the same call from a runner (a throwaway workflow on a `diag/**`
+branch that prints the HTTP status and the first lines of the body) and compare it with your
+machine; the fix for a filter is the host allowing GitHub Actions' ranges
+(`api.github.com/meta`, `actions`) on port 2083.
+
+Nothing about the site looks wrong in any of these cases, because the last good deploy is still
+live, and on a site that changes a few times a year nothing prompts anyone to look: the break
+only surfaces on the next push, which may be months away. `site-buscardini` hit this — its last
+good run was in September, and the next push, in December, was the first to show it.
 
 So check the run, not the site: `gh run list --workflow=deploy.yml --repo plura/<repo> --limit 1`.
 Worth doing after any deploy you care about, and worth a glance whenever a change seems not to
