@@ -1,0 +1,15 @@
+# Defence in depth for the credentials. Both files only ever `return [...]`, so a request for
+# one already yields an empty 200 while PHP is executing them — this is for when it isn't. A
+# handler misconfiguration, a disabled module or a half-finished PHP upgrade serves .php as
+# text, and config.php is the file in this kit with SMTP and newsletter credentials in it.
+#
+# Apache 2.4 syntax. The 2.2 equivalent ("Deny from all") only still works through
+# mod_access_compat, a deprecated shim a hardened host is as likely to have switched off, and an
+# unrecognised directive here is a 500 for the whole directory rather than a denial.
+<Files "config.php">
+    Require all denied
+</Files>
+
+<Files "config.example.php">
+    Require all denied
+</Files>
