@@ -18,14 +18,11 @@ So nothing is pulled or merged between the two repos. Changes are carried across
 | --- | --- |
 | [site-sandramacieira](https://github.com/plura/site-sandramacieira) | Full — pages, endpoints, mail, both languages |
 | [site-preventionlab](https://github.com/plura/site-preventionlab) | Full |
-| [site-cristinamesquita](https://github.com/plura/site-cristinamesquita) | Conventions only — CSS tokens and layout, no PHP layer |
-| [site-buscardini](https://github.com/plura/site-buscardini) | Not yet. Predates this starter; planned migration |
+| [site-cristinamesquita](https://github.com/plura/site-cristinamesquita) | Contact form and mail — no newsletter, second language or dark mode |
+| [site-buscardini](https://github.com/plura/site-buscardini) | Full — Portuguese at the root, English in `en/` |
 
 Add new projects here. This list answers "who needs this change". The starter-commit note in
 each project answers the opposite question, and neither replaces the other.
-
-"Conventions only" changes what applies: a `strings.php` or mail change doesn't reach Cristina
-Mesquita at all, a `base.css` token change does.
 
 Not tracking how current each project is. That goes stale weekly.
 
