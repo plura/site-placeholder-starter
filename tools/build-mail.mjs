@@ -117,8 +117,13 @@ async function build() {
 			// stops argv from being escaped, but every argument below is either a fixed literal
 			// or a path this script generated itself (mkdtemp/path.join) — never user input —
 			// so there's nothing here for that warning to actually protect against.
+			// MJML is pinned exactly, and has to stay that way. The compiled HTML under
+			// starter/app/templates/ is committed, so an unpinned `npx mjml` rewrites all three
+			// files the next time anyone builds and buries the real change in the diff. 5.x
+			// removed --config.minify outright, and even within 4.x whether minification runs at
+			// all depends on cssnano being resolvable. Bump deliberately, rebuild, review.
 			const result = spawnSync('npx', [
-				'--yes', 'mjml', srcPath,
+				'--yes', 'mjml@4.15.3', srcPath,
 				'-o', join(OUT, out),
 				'--config.allowIncludes', 'true',
 				'--config.includePath', tmp,
